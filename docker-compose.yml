@@ -1,0 +1,51 @@
+services:
+    mysql:
+      image: mysql:8.0.46
+      container_name: userpolicy-mysql
+      restart: unless-stopped
+      environment:
+        MYSQL_DATABASE: userpolicy
+        MYSQL_USER: admin
+        MYSQL_PASSWORD: admin
+        MYSQL_ROOT_PASSWORD: root
+      ports:
+        - "3306:3306"
+      volumes:
+        - mysql_data:/var/lib/mysql
+      healthcheck:
+        test: [ "CMD", "mysql", "-h", "127.0.0.1", "-uadmin", "-padmin", "userpolicy", "-e", "SELECT 1" ]
+        interval: 10s
+        timeout: 5s
+        retries: 10
+        start_period: 20s
+
+    activemq:
+      image: apache/activemq-classic:5.18.7
+      container_name: userpolicy-activemq
+      restart: unless-stopped
+      ports:
+        - "61616:61616"
+        - "8161:8161"
+
+    app:
+      build:
+        context: .
+        dockerfile: Dockerfile
+        target: userpolicy
+      container_name: userpolicy-app
+      restart: unless-stopped
+      depends_on:
+        mysql:
+          condition: service_healthy
+        activemq:
+          condition: service_started
+      environment:
+        DB_HOST: mysql
+        DB_USERNAME: admin
+        DB_PASSWORD: admin
+        ACTIVEMQ_HOST: activemq
+      ports:
+        - "8080:8080"
+
+volumes:
+  mysql_data:
