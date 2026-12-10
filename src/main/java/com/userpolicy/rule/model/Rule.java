@@ -18,8 +18,10 @@ public class Rule implements Serializable {
     @Id
     @NotBlank(message = "Missing rule id")
     private String id;
+    @Column(nullable = false)
     @NotBlank(message = "Missing rule name")
     private String name;
+    @Column(nullable = false)
     @NotBlank(message = "Missing rule value")
     private String value;
 

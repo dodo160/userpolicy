@@ -1,5 +1,6 @@
 package com.userpolicy.user.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -25,20 +26,27 @@ public class User implements Serializable {
     @Id
     @NotBlank(message = "Missing user name")
     private String name;
+    @Column(nullable = false)
     @NotBlank(message = "Missing user firstName")
     private String firstName;
+    @Column(nullable = false)
     @NotBlank(message = "Missing user lastName")
     private String lastName;
+    @Column(nullable = false)
     @Email(message = "Incorrect email format")
     @NotBlank(message = "Missing user emailAddress")
     private String emailAddress;
+    @Column(nullable = false)
     @NotNull(message = "Missing user birthDate")
     private LocalDate birthDate;
+    @Column(nullable = false)
     @NotNull(message = "Missing user registeredOn")
     private LocalDate registeredOn;
+    @Column(nullable = false)
     @JdbcTypeCode(SqlTypes.JSON)
     @Size(min = 1, message = "At least one organization unit is required")
     private SortedSet<String> organizationUnit = new TreeSet<>();
+    @Column(nullable = false)
     @JdbcTypeCode(SqlTypes.JSON)
     private SortedSet<String> policy = new TreeSet<>();
 
