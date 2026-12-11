@@ -40,6 +40,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public User createOrUpdate(final User entity) {
+        repository.findByIdForUpdate(entity.getName());
         policyService.setOrUpdateUserPolicy(entity);
         final User user = repository.save(entity);
         log.debug("User create requested for name={}", user.getName());
