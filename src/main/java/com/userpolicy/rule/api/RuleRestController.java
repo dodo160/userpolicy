@@ -3,9 +3,7 @@ package com.userpolicy.rule.api;
 import com.userpolicy.common.exception.ErrorResponse;
 import com.userpolicy.common.exception.NotFoundException;
 import com.userpolicy.rule.dto.RuleDTO;
-import com.userpolicy.rule.enums.RuleType;
-import com.userpolicy.rule.mapper.RuleMapper;
-import com.userpolicy.rule.mapper.strategy.RuleMapperStrategy;
+import com.userpolicy.rule.mapper.GlobalRuleMapper;
 import com.userpolicy.rule.model.Rule;
 import com.userpolicy.rule.service.RuleService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,11 +27,11 @@ import java.util.Objects;
 public class RuleRestController {
 
     private final RuleService ruleService;
-    private final RuleMapperStrategy ruleMapperStrategy;
+    private final GlobalRuleMapper globalRuleMapper;
 
-    public RuleRestController(final RuleService ruleService, final RuleMapperStrategy ruleMapperStrategy) {
+    public RuleRestController(final RuleService ruleService, final GlobalRuleMapper globalRuleMapper) {
         this.ruleService = ruleService;
-        this.ruleMapperStrategy = ruleMapperStrategy;
+        this.globalRuleMapper = globalRuleMapper;
     }
 
     @Operation(summary = "Get rule by ID", description = "Returns an rule by its identifier")
@@ -47,14 +45,14 @@ public class RuleRestController {
         if (Objects.isNull(rule)) {
             throw new NotFoundException("Rule not found");
         }
-        return ResponseEntity.ok(ruleMapperStrategy.getRuleMapper(null).toDto(rule));
+        return ResponseEntity.ok(globalRuleMapper.toDto(rule));
     }
 
     @Operation(summary = "Get all rules", description = "Returns all rules")
     @ApiResponse(responseCode = "200", description = "Rules found")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<RuleDTO>> getAllRules() {
-        return ResponseEntity.ok(ruleMapperStrategy.getRuleMapper(null).toDtoList(ruleService.findAll()));
+        return ResponseEntity.ok(globalRuleMapper.toDtoList(ruleService.findAll()));
     }
 
     @Operation(summary = "Create rule", description = "Creates a new rule and returns the created rule.")
@@ -64,9 +62,7 @@ public class RuleRestController {
                     schema = @Schema(implementation = ErrorResponse.class)))
     @PostMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RuleDTO> addRule(@Valid @RequestBody final RuleDTO ruleDTO) {
-        final RuleType ruleType = ruleDTO.resolveRuleType();
-        final RuleMapper mapper = ruleMapperStrategy.getRuleMapper(ruleType);
-        final RuleDTO body = mapper.toDto(ruleService.createOrUpdate(mapper.fromDto(ruleDTO)));
+        final RuleDTO body = globalRuleMapper.toDto(ruleService.createOrUpdate(globalRuleMapper.fromDto(ruleDTO)));
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
@@ -79,11 +75,9 @@ public class RuleRestController {
     public ResponseEntity<List<RuleDTO>> addRules(@RequestBody @NotEmpty final List<@Valid @NotNull RuleDTO> ruleDTOList) {
         final List<Rule> rules = new ArrayList<>();
         for (RuleDTO ruleDTO : ruleDTOList) {
-            final RuleType ruleType = ruleDTO.resolveRuleType();
-            final RuleMapper mapper = ruleMapperStrategy.getRuleMapper(ruleType);
-            rules.add(mapper.fromDto(ruleDTO));
+            rules.add(globalRuleMapper.fromDto(ruleDTO));
         }
-        final List<RuleDTO> result = ruleMapperStrategy.getRuleMapper(null).toDtoList(ruleService.addRules(rules));
+        final List<RuleDTO> result = globalRuleMapper.toDtoList(ruleService.addRules(rules));
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
@@ -94,9 +88,7 @@ public class RuleRestController {
                     schema = @Schema(implementation = ErrorResponse.class)))
     @PutMapping(produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RuleDTO> updateRule(@Valid @RequestBody final RuleDTO ruleDTO) {
-        final RuleType ruleType = ruleDTO.resolveRuleType();
-        final RuleMapper mapper = ruleMapperStrategy.getRuleMapper(ruleType);
-        final RuleDTO body = mapper.toDto(ruleService.createOrUpdate(mapper.fromDto(ruleDTO)));
+        final RuleDTO body = globalRuleMapper.toDto(ruleService.createOrUpdate(globalRuleMapper.fromDto(ruleDTO)));
         return ResponseEntity.ok(body);
     }
 

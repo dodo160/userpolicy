@@ -2,11 +2,7 @@ package com.userpolicy.rule.api;
 
 import com.userpolicy.common.exception.NotFoundException;
 import com.userpolicy.rule.dto.RuleDTO;
-import com.userpolicy.rule.mapper.EmailDomainIsRuleMapperImpl;
 import com.userpolicy.rule.mapper.GlobalRuleMapperImpl;
-import com.userpolicy.rule.mapper.IsMemberOfRuleMapperImpl;
-import com.userpolicy.rule.mapper.YoungerThanRuleMapperImpl;
-import com.userpolicy.rule.mapper.strategy.RuleMapperStrategy;
 import com.userpolicy.rule.model.Rule;
 import com.userpolicy.rule.service.RuleService;
 import com.userpolicy.utils.TestUtils;
@@ -26,8 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(RuleRestController.class)
-@Import({RuleMapperStrategy.class, GlobalRuleMapperImpl.class, YoungerThanRuleMapperImpl.class,
-        EmailDomainIsRuleMapperImpl.class, IsMemberOfRuleMapperImpl.class})
+@Import({GlobalRuleMapperImpl.class})
 class RuleRestControllerTest {
 
     @Autowired

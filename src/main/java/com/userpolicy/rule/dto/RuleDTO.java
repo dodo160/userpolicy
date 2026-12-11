@@ -7,6 +7,10 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Supplier;
+
 @Getter
 @Setter
 @Builder
@@ -27,16 +31,21 @@ public class RuleDTO {
     private StringValueDTO emailDomainIs;
 
     public RuleType resolveRuleType() {
-        final int count = (youngerThan == null ? 0 : 1)
-                + (emailDomainIs == null ? 0 : 1)
-                + (isMemberOf == null ? 0 : 1);
+        final Map<RuleType, Supplier<?>> ruleTypeSupplierMap = Map.of(RuleType.YOUNGER_THAN, () -> getYoungerThan(),
+                RuleType.IS_MEMBER_OF, () -> getIsMemberOf(), RuleType.EMAIL_DOMAIN_IS, () -> getEmailDomainIs());
+
+        int count = 0;
+        RuleType ruleType = null;
+
+        for(Map.Entry<RuleType, Supplier<?>> entry :  ruleTypeSupplierMap.entrySet()){
+            if(Objects.nonNull(entry.getValue().get())){
+                ruleType = entry.getKey();
+                count++;
+            }
+        }
         if (count != 1) {
             throw new IllegalJsonException("Exactly one of youngerThan, emailDomainIs, or isMemberOf must be provided.");
         }
-        if (youngerThan != null) {
-            return RuleType.YOUNGER_THAN;
-        }
-        return emailDomainIs != null ? RuleType.EMAIL_DOMAIN_IS : RuleType.IS_MEMBER_OF;
+        return ruleType;
     }
-
 }
